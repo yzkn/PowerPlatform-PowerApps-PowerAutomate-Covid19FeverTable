@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{6b1e6e96-ec42-59ca-99ac-96e2ecb4cd8f}</WebResourceId>
+  <Name>ya_miyuki_form.js</Name>
+  <DisplayName>検温表のフォーム</DisplayName>
+  <WebResourceType>3</WebResourceType>
+  <IntroducedVersion>1.1.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/ya_miyuki_formjs6B1E6E96-EC42-59CA-99AC-96E2ECB4CD8F</FileName>
+</WebResource>

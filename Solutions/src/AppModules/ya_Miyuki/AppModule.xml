@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AppModule>
+  <UniqueName>ya_Miyuki</UniqueName>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <WebResourceId>953b9fac-1e5e-e611-80d6-00155ded156f</WebResourceId>
+  <OptimizedFor></OptimizedFor>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+  <FormFactor>1</FormFactor>
+  <ClientType>4</ClientType>
+  <NavigationType>0</NavigationType>
+  <AppModuleComponents>
+    <AppModuleComponent type="1" schemaName="ya_miyuki" />
+    <AppModuleComponent type="62" schemaName="ya_Miyuki" />
+  </AppModuleComponents>
+  <AppModuleRoleMaps>
+    <Role id="{119f245c-3cc8-4b62-b31c-d1a046ced15d}" />
+    <Role id="{627090ff-40a3-4053-8790-584edc5be201}" />
+    <Role id="{d081cac7-0ed2-5c0f-9112-2ed0c1428fc8}" />
+    <Role id="{7b19c6ef-029a-554b-a9c1-fbe4604dd076}" />
+  </AppModuleRoleMaps>
+  <LocalizedNames>
+    <LocalizedName description="Miyuki" languagecode="1041" />
+  </LocalizedNames>
+</AppModule>

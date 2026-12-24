@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{e3b9a562-5432-45fe-8d94-4fc838665e54}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="ya_id" select="1" icon="1" preview="1">
+        <row name="result" id="ya_miyukiid">
+          <cell name="ya_measuredon" width="110" />
+          <cell name="ya_measuredby" width="140" />
+          <cell name="createdby" width="100" />
+          <cell name="createdon" width="125" />
+          <cell name="ya_bodytemperature" width="142" />
+          <cell name="ya_anosmia" width="100" />
+          <cell name="ya_cough" width="100" />
+          <cell name="ya_dysgeusia" width="100" />
+          <cell name="ya_malaise" width="100" />
+          <cell name="ya_suffocation" width="100" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="ya_miyuki">
+          <attribute name="ya_miyukiid" />
+          <attribute name="createdon" />
+          <attribute name="ya_measuredon" />
+          <attribute name="ya_measuredby" />
+          <order attribute="createdon" descending="true" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+          <attribute name="createdby" />
+          <attribute name="ya_bodytemperature" />
+          <attribute name="ya_anosmia" />
+          <attribute name="ya_cough" />
+          <attribute name="ya_dysgeusia" />
+          <attribute name="ya_malaise" />
+          <attribute name="ya_suffocation" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="アクティブなMiyuki" languagecode="1041" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

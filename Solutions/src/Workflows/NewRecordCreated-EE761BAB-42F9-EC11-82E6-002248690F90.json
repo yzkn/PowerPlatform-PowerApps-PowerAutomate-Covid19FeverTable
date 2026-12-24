@@ -1,0 +1,248 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ya_sharedcommondataserviceforapps_c5675"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ya_sharedoffice365_miyuki"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "Miyuki 担当者のメール (ya_miyuki_contactmail)": {
+          "defaultValue": "なし",
+          "type": "String",
+          "metadata": {
+            "schemaName": "ya_miyuki_contactmail",
+            "description": "発熱や症状がある記録の通知の宛先。複数の場合はセミコロン (;) で区切る"
+          }
+        },
+        "Miyuki 管理者のメール (ya_miyuki_adminmail)": {
+          "defaultValue": "なし",
+          "type": "String",
+          "metadata": {
+            "schemaName": "ya_miyuki_adminmail",
+            "description": "フローが失敗したときの通知の宛先。「なし」にすると通知しない"
+          }
+        }
+      },
+      "triggers": {
+        "注意が必要な記録が追加、変更されたとき": {
+          "type": "OpenApiConnectionWebhook",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 4,
+              "subscriptionRequest/entityname": "ya_miyuki",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "ya_bodytemperature,ya_anosmia,ya_cough,ya_dysgeusia,ya_malaise,ya_suffocation",
+              "subscriptionRequest/filterexpression": "ya_bodytemperature ge 37.5 or ya_anosmia eq true or ya_cough eq true or ya_dysgeusia eq true or ya_malaise eq true or ya_suffocation eq true"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "体調の注意の通知の処理": {
+          "runAfter": {},
+          "type": "Scope",
+          "actions": {
+            "記録": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "ya_miyukis",
+                  "recordId": "@triggerOutputs()?['body/ya_miyukiid']",
+                  "$select": "ya_id,ya_bodytemperature,ya_measuredon,ya_lastnotice,ya_anosmia,ya_cough,ya_dysgeusia,ya_malaise,ya_suffocation"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "通知の条件": {
+              "runAfter": {
+                "記録": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Compose",
+              "inputs": "@concat(if(greaterOrEquals(coalesce(outputs('記録')?['body/ya_bodytemperature'], 0), 37.5), '1', '0'), if(equals(outputs('記録')?['body/ya_anosmia'], true), '1', '0'), if(equals(outputs('記録')?['body/ya_cough'], true), '1', '0'), if(equals(outputs('記録')?['body/ya_dysgeusia'], true), '1', '0'), if(equals(outputs('記録')?['body/ya_malaise'], true), '1', '0'), if(equals(outputs('記録')?['body/ya_suffocation'], true), '1', '0'))",
+              "description": "発熱と 5 つの症状を、1 (あり) と 0 (なし) で並べる"
+            },
+            "注意が必要で、まだ通知していないとき": {
+              "runAfter": {
+                "通知の条件": [
+                  "Succeeded"
+                ]
+              },
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "not": {
+                      "equals": [
+                        "@outputs('通知の条件')",
+                        "000000"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "equals": [
+                        "@outputs('通知の条件')",
+                        "@outputs('記録')?['body/ya_lastnotice']"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "actions": {
+                "担当者に知らせる": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@if(contains(parameters('Miyuki 担当者のメール (ya_miyuki_contactmail)'), '@'), parameters('Miyuki 担当者のメール (ya_miyuki_contactmail)'), '')",
+                      "emailMessage/Subject": "[検温表] 注意が必要な記録があります",
+                      "emailMessage/Body": "<p>37.5 度以上の体温、または症状がある記録が登録されました。</p><p>記録の ID: @{outputs('記録')?['body/ya_id']}<br>記録日: @{coalesce(outputs('記録')?['body/ya_measuredon'], '未入力')}</p><p><a href=\"https://@{uriHost(outputs('記録')?['body/@odata.id'])}/main.aspx?pagetype=entityrecord&etn=ya_miyuki&id=@{triggerOutputs()?['body/ya_miyukiid']}\">記録を開く</a></p>"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "description": "健康の情報と氏名は、メールに書かない。宛先が無いと失敗し、フローが失敗で終わる"
+                },
+                "通知したことを記録する": {
+                  "runAfter": {
+                    "担当者に知らせる": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "ya_miyukis",
+                      "recordId": "@triggerOutputs()?['body/ya_miyukiid']",
+                      "item/ya_lastnotice": "@outputs('通知の条件')"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            }
+          }
+        },
+        "失敗したときの処理": {
+          "runAfter": {
+            "体調の注意の通知の処理": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope",
+          "actions": {
+            "管理者のメールがあるとき": {
+              "runAfter": {},
+              "type": "If",
+              "expression": {
+                "contains": [
+                  "@parameters('Miyuki 管理者のメール (ya_miyuki_adminmail)')",
+                  "@@"
+                ]
+              },
+              "actions": {
+                "管理者に通知する": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@parameters('Miyuki 管理者のメール (ya_miyuki_adminmail)')",
+                      "emailMessage/Subject": "[Miyuki] 体調の注意の通知に失敗しました",
+                      "emailMessage/Body": "<p>フロー「体調の注意の通知」の実行に失敗しました。</p><p><a href=\"https://make.powerautomate.com/environments/@{workflow()?['tags']?['environmentName']}/flows/@{workflow()?['name']}/runs/@{workflow()?['run']?['name']}\">実行の詳細</a></p>"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            },
+            "失敗で終了する": {
+              "runAfter": {
+                "管理者のメールがあるとき": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut",
+                  "Skipped"
+                ]
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "message": "体調の注意の通知に失敗しました"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}
