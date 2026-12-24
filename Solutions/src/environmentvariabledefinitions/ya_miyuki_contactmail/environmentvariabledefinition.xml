@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="ya_miyuki_contactmail">
+  <defaultvalue>なし</defaultvalue>
+  <description default="発熱や症状がある記録の通知の宛先。複数の場合はセミコロン (;) で区切る">
+    <label description="発熱や症状がある記録の通知の宛先。複数の場合はセミコロン (;) で区切る" languagecode="1041" />
+  </description>
+  <displayname default="Miyuki 担当者のメール">
+    <label description="Miyuki 担当者のメール" languagecode="1041" />
+  </displayname>
+  <introducedversion>1.1.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

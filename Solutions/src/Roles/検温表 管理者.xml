@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Role id="{7b19c6ef-029a-554b-a9c1-fbe4604dd076}" name="検温表 管理者" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsCustomizable>1</IsCustomizable>
+  <IsAutoAssigned>0</IsAutoAssigned>
+  <RolePrivileges>
+    <RolePrivilege name="prvAppendToya_Miyuki" level="Global" />
+    <RolePrivilege name="prvAppendya_Miyuki" level="Global" />
+    <RolePrivilege name="prvAssignya_Miyuki" level="Global" />
+    <RolePrivilege name="prvCreateya_Miyuki" level="Global" />
+    <RolePrivilege name="prvDeleteya_Miyuki" level="Global" />
+    <RolePrivilege name="prvReadya_Miyuki" level="Global" />
+    <RolePrivilege name="prvShareya_Miyuki" level="Global" />
+    <RolePrivilege name="prvWriteya_Miyuki" level="Global" />
+  </RolePrivileges>
+</Role>
